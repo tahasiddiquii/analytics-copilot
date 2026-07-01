@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "analytics-copilot"
+version = "0.1.0"
+description = "A text-to-SQL analytics copilot as a graph workflow (Google ADK 2.0): schema-linking, SQL generation, deterministic sqlglot AST validation (read-only, allow-listed, LIMIT-enforced), sandboxed DuckDB execution, self-correction, charting, and an execution-accuracy eval gate. Runs fully offline with a deterministic planner; one env var switches to Gemini."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Taha Siddiqui", email = "work.tahasiddiqui@gmail.com" }]
+keywords = [
+  "agentic-ai", "text-to-sql", "analytics", "bi-copilot", "google-adk", "graph-workflow",
+  "sqlglot", "duckdb", "sql-safety", "self-correction", "fastapi", "nextjs", "eval", "python",
+]
+dependencies = [
+  "pydantic>=2.7",
+  "pydantic-settings>=2.2",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "sse-starlette>=2.1",
+  "duckdb>=1.1",
+  "sqlglot>=25.0",
+  "numpy>=1.26",
+  "rich>=13.7",
+  "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+# Real graph-workflow runtime (Gemini via the Google Agent Development Kit). Offline default needs none of this.
+adk = ["google-adk>=1.0"]
+# Observability — Langfuse v4 (OpenTelemetry-native).
+obs = ["langfuse>=4,<5"]
+dev = ["ruff>=0.6", "pytest>=8.2", "httpx>=0.28", "anyio>=4.4"]
+
+[project.scripts]
+analyst = "analyst.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/analyst"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4"]
+ignore = ["E501", "B008", "UP042"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+addopts = "-q"
+testpaths = ["tests"]

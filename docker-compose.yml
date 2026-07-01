@@ -1,0 +1,22 @@
+# One-command full stack. `docker compose up` -> API on :8000, copilot on :3000.
+# The warehouse is an in-process DuckDB seeded at startup; no external database, no keys.
+services:
+  api:
+    build: ./backend
+    environment:
+      ANALYST_PROVIDER: "mock" # set to "gemini" + GOOGLE_API_KEY for the real Google ADK path
+      ANALYST_WEB_ORIGIN: "http://localhost:3000"
+    ports:
+      - "8000:8000"
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: "http://localhost:8000"
+    environment:
+      NEXT_PUBLIC_API_URL: "http://localhost:8000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
